@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEN ACADEMY | MANUEL ULTIME</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Roboto+Mono:wght@400;500&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-deep: #050505;
+            --panel: #0f1216;
+            --sidebar: #11141a;
+            --border: #2d3436;
+            
+            /* Palette des Escadrons */
+            --c-cap10: #e67e22;  /* Orange Instruction */
+            --c-pc21: #e74c3c;   /* Rouge Vitesse */
+            --c-rafale: #00cec9; /* Cyan Tech */
+            --c-mirage: #0984e3; /* Bleu Interception */
+            --c-cargo: #a29bfe;  /* Violet Lourd */
+            
+            --active-color: var(--c-cap10); /* Change dynamiquement */
+            
+            --text-main: #dfe6e9;
+            --text-mute: #636e72;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR DE NAVIGATION --- */
+        aside {
+            width: 300px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.6rem;
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            color: white;
+            font-weight: 700;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #b2bec3;
+            padding: 18px 30px;
+            text-align: left;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover { background: rgba(255,255,255,0.05); color: white; }
+
+        /* Styles actifs spécifiques */
+        .nav-btn[data-target="cap10"].active { border-color: var(--c-cap10); color: var(--c-cap10); background: rgba(230, 126, 34, 0.05); }
+        .nav-btn[data-target="pc21"].active { border-color: var(--c-pc21); color: var(--c-pc21); background: rgba(231, 76, 60, 0.05); }
+        .nav-btn[data-target="rafale"].active { border-color: var(--c-rafale); color: var(--c-rafale); background: rgba(0, 206, 201, 0.05); }
+        .nav-btn[data-target="mirage"].active { border-color: var(--c-mirage); color: var(--c-mirage); background: rgba(9, 132, 227, 0.05); }
+        .nav-btn[data-target="cargo"].active { border-color: var(--c-cargo); color: var(--c-cargo); background: rgba(162, 155, 254, 0.05); }
+
+        /* --- ZONE PRINCIPALE --- */
+        main {
+            flex: 1;
+            padding: 0;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+
+        .aircraft-section {
+            display: none;
+            padding: 40px 10%;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.4s ease;
+        }
+        .aircraft-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* HEADER DE SECTION */
+        h1 {
+            font-family: 'Chakra Petch';
+            font-size: 3.5rem;
+            margin: 0;
+            text-transform: uppercase;
+            line-height: 1;
+            transition: color 0.3s;
+        }
+        
+        /* Couleurs dynamiques des titres */
+        #cap10 h1 { color: var(--c-cap10); }
+        #pc21 h1 { color: var(--c-pc21); }
+        #rafale h1 { color: var(--c-rafale); }
+        #mirage h1 { color: var(--c-mirage); }
+        #cargo h1 { color: var(--c-cargo); }
+
+        .subtitle {
+            display: block;
+            margin-top: 10px;
+            font-family: 'Roboto Mono';
+            color: var(--text-mute);
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* --- ACCORDÉONS --- */
+        details {
+            background: var(--panel);
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        summary {
+            padding: 20px 25px;
+            cursor: pointer;
+            font-family: 'Chakra Petch';
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            list-style: none;
+            user-select: none;
+        }
+        summary:hover { background: rgba(255,255,255,0.03); }
+        summary::after { content: '+'; font-size: 1.5rem; color: var(--text-mute); }
+        details[open] summary::after { content: '-'; color: white; }
+
+        /* Couleur de bordure active selon l'avion parent */
+        #cap10 details[open] { border-color: var(--c-cap10); }
+        #pc21 details[open] { border-color: var(--c-pc21); }
+        #rafale details[open] { border-color: var(--c-rafale); }
+        #mirage details[open] { border-color: var(--c-mirage); }
+        #cargo details[open] { border-color: var(--c-cargo); }
+
+        /* Fond du résumé actif */
+        #cap10 details[open] summary { background: rgba(230, 126, 34, 0.1); }
+        #pc21 details[open] summary { background: rgba(231, 76, 60, 0.1); }
+        #rafale details[open] summary { background: rgba(0, 206, 201, 0.1); }
+        #mirage details[open] summary { background: rgba(9, 132, 227, 0.1); }
+        #cargo details[open] summary { background: rgba(162, 155, 254, 0.1); }
+
+        /* --- CONTENU DU COURS --- */
+        .lesson-content {
+            padding: 30px 40px;
+            line-height: 1.8;
+            font-size: 1rem;
+            color: #bdc3c7;
+        }
+
+        .concept-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #fff;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .concept-title {
+            display: block;
+            font-family: 'Chakra Petch';
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        /* Couleur de la boite concept selon l'avion */
+        #cap10 .concept-box { border-color: var(--c-cap10); background: rgba(230, 126, 34, 0.08); }
+        #cap10 .concept-title { color: var(--c-cap10); }
+
+        #pc21 .concept-box { border-color: var(--c-pc21); background: rgba(231, 76, 60, 0.08); }
+        #pc21 .concept-title { color: var(--c-pc21); }
+
+        #rafale .concept-box { border-color: var(--c-rafale); background: rgba(0, 206, 201, 0.08); }
+        #rafale .concept-title { color: var(--c-rafale); }
+
+        #mirage .concept-box { border-color: var(--c-mirage); background: rgba(9, 132, 227, 0.08); }
+        #mirage .concept-title { color: var(--c-mirage); }
+
+        #cargo .concept-box { border-color: var(--c-cargo); background: rgba(162, 155, 254, 0.08); }
+        #cargo .concept-title { color: var(--c-cargo); }
+
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="brand">ZEN ACADEMY</div>
+        <button class="nav-btn active" onclick="showSection('cap10')" data-target="cap10">01. CAP 10C</button>
+        <button class="nav-btn" onclick="showSection('pc21')" data-target="pc21">02. PC-21</button>
+        <button class="nav-btn" onclick="showSection('rafale')" data-target="rafale">03. RAFALE</button>
+        <button class="nav-btn" onclick="showSection('mirage')" data-target="mirage">04. MIRAGE 2000</button>
+        <button class="nav-btn" onclick="showSection('cargo')" data-target="cargo">05. C-130J HERCULES</button>
+    </aside>
+
+    <main>
+
+        <section id="cap10" class="aircraft-section active">
+            <h1>MUDRY CAP 10C</h1>
+            <span class="subtitle">NIVEAU PPL • BASE • VOLTIGE</span>
+
+            <details>
+                <summary>1. La Portance (L'Aspirateur)</summary>
+                <div class="lesson-content">
+                    <p>L'aile est bombée sur le dessus. L'air doit courir plus vite en haut qu'en bas.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Imagine que le dessus de l'aile est un aspirateur géant. Plus tu vas vite, plus l'aspiration est forte vers le ciel.</div>
+                </div>
+            </details>
+            <details>
+                <summary>2. Le Décrochage (Le Mur Invisible)</summary>
+                <div class="lesson-content">
+                    <p>Le décrochage arrive quand tu tires trop sur le manche. L'air n'arrive plus à suivre la courbe de l'aile.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>L'avion tremble. Ne tire pas ! <strong>Pousse le manche</strong> pour que l'aile "remorde" dans l'air.</div>
+                </div>
+            </details>
+            <details>
+                <summary>3. Le Lacet Inverse (Le Nez Fainéant)</summary>
+                <div class="lesson-content">
+                    
+                    <p>Quand tu mets du manche à gauche, le nez veut partir à droite à cause de la traînée de l'aileron.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Coordonne : Manche à gauche = Petit coup de pied à gauche. "Le pied chasse la bille".</div>
+                </div>
+            </details>
+            <details>
+                <summary>4. Train Classique (La Danse des Pieds)</summary>
+                <div class="lesson-content">
+                    <p>Avec la roulette à l'arrière, l'avion est instable au sol comme un caddie inversé.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Tes pieds ne s'arrêtent jamais. Donne des petits coups rapides pour garder le nez droit, sinon c'est le tête-à-queue.</div>
+                </div>
+            </details>
+            <details>
+                <summary>5. Réchauffe Carbu (Adieu les Glaçons)</summary>
+                <div class="lesson-content">
+                    <p>Le carbu refroidit l'air. Même s'il fait chaud dehors, ça peut geler dedans.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Avant de réduire les gaz pour descendre, tire la manette "Réchauffe". Ça évite que le moteur s'étouffe avec la glace.</div>
+                </div>
+            </details>
+            <details>
+                <summary>6. Le Circuit Visuel (Les Yeux Dehors)</summary>
+                <div class="lesson-content">
+                    <p>Oublie les instruments en voltige. Regarde ton capot et tes ailes.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>En palier, l'horizon est "3 doigts" au-dessus du tableau de bord. En virage, vérifie que ton bout d'aile ne pointe pas vers le sol.</div>
+                </div>
+            </details>
+            <details>
+                <summary>7. La Vrille (La Toupie)</summary>
+                <div class="lesson-content">
+                    <p>Une aile tombe, l'autre vole encore. L'avion tourne en tombant.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Gaz à zéro. Pied à fond à l'opposé de la rotation. L'avion s'arrête de tourner, puis tu sors du piqué.</div>
+                </div>
+            </details>
+            <details>
+                <summary>8. Atterrissage 3 Points</summary>
+                <div class="lesson-content">
+                    <p>On pose les deux roues avant et la roulette arrière en même temps.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Tu tiens l'avion en l'air au ras du sol jusqu'à ce qu'il n'ait plus de vitesse. Il se "pose assis" tout seul.</div>
+                </div>
+            </details>
+        </section>
+
+        <section id="pc21" class="aircraft-section">
+            <h1>PILATUS PC-21</h1>
+            <span class="subtitle">NIVEAU AVANCÉ • TURBOPROP • VITESSE</span>
+
+            <details>
+                <summary>1. La Turbine (Le Moteur qui Siffle)</summary>
+                <div class="lesson-content">
+                    <p>Ce n'est pas un moteur à piston, c'est un réacteur avec une hélice.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Il y a un délai. Si tu mets les gaz à fond, la puissance arrive 2 secondes plus tard. Il faut anticiper.</div>
+                </div>
+            </details>
+            <details>
+                <summary>2. Le TAD (L'Assistant)</summary>
+                <div class="lesson-content">
+                    <p>Le souffle de l'hélice est tordu et puissant. Le TAD (Trim Aid Device) est un ordinateur qui gère la dérive.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>L'avion appuie sur le palonnier à ta place pour aller droit. Mais attention s'il tombe en panne !</div>
+                </div>
+            </details>
+            <details>
+                <summary>3. Le Scan en "T" (Le Balayage)</summary>
+                <div class="lesson-content">
+                    <p>À 500 km/h, on surveille les instruments méthodiquement.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Tes yeux font un triangle : Horizon (Centre) -> Vitesse (Gauche) -> Altitude (Droite). Ne fixe jamais rien plus d'une seconde.</div>
+                </div>
+            </details>
+            <details>
+                <summary>4. L'Aérofrein (Le Parachute)</summary>
+                <div class="lesson-content">
+                    <p>L'avion est trop fin, il ne veut pas ralentir.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Pour descendre vite sans accélérer, on sort la planche sous le ventre. C'est le seul moyen de freiner en l'air.</div>
+                </div>
+            </details>
+            <details>
+                <summary>5. Le HUD (Le Jeu Vidéo)</summary>
+                <div class="lesson-content">
+                    <p>Les informations sont projetées sur la vitre devant toi.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Pose le symbole "petit avion" (FPM) sur le début de la piste. L'avion ira se poser exactement là où tu as mis le symbole.</div>
+                </div>
+            </details>
+            <details>
+                <summary>6. Siège Éjectable (Dernier Recours)</summary>
+                <div class="lesson-content">
+                    <p>En cas de pépin grave, on tire la poignée.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Tu es assis sur une fusée. La verrière saute et tu es propulsé dehors en moins d'une seconde. Ça sauve la vie.</div>
+                </div>
+            </details>
+            <details>
+                <summary>7. Les G (Le Poids du Corps)</summary>
+                <div class="lesson-content">
+                    <p>En virage serré, tu pèses 5 fois ton poids. Le sang quitte ta tête.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Contracte tes abdos et tes jambes très fort (comme si tu soulevais une charge) pour garder le sang dans le cerveau et ne pas t'évanouir.</div>
+                </div>
+            </details>
+            <details>
+                <summary>8. Approche IFR (Vol aux Instruments)</summary>
+                <div class="lesson-content">
+                    <p>Atterrir sans rien voir dehors.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Suit les deux barres sur ton écran. Si tu gardes l'avion au centre de la croix, tu arriveras pile sur la piste, même dans le brouillard.</div>
+                </div>
+            </details>
+        </section>
+
+        <section id="rafale" class="aircraft-section">
+            <h1>DASSAULT RAFALE</h1>
+            <span class="subtitle">OMNIROLE • GUERRE ÉLECTRONIQUE • FUSION</span>
+
+            <details>
+                <summary>1. CDVE (Le Cerveau Numérique)</summary>
+                <div class="lesson-content">
+                    <p>L'avion est instable. C'est l'ordinateur qui bouge les ailerons.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Tu demandes un virage, l'ordinateur le fait sans casser l'avion. Tu peux tirer le manche à fond, il t'empêchera de décrocher.</div>
+                </div>
+            </details>
+            <details>
+                <summary>2. Radar AESA (L'Œil qui voit tout)</summary>
+                <div class="lesson-content">
+                    <p>Un radar à balayage électronique qui ne bouge pas.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Il peut suivre 40 avions ennemis en l'air et cartographier le sol en même temps. Il fait tout, tout de suite.</div>
+                </div>
+            </details>
+            <details>
+                <summary>3. Fusion de Données (Le Tri)</summary>
+                <div class="lesson-content">
+                    
+                    <p>Le pilote ne regarde pas 10 écrans, mais un seul écran tactique.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>L'avion mélange les infos radar, radio et caméra pour te donner une seule carte claire : "Lui c'est un ami, lui c'est un ennemi".</div>
+                </div>
+            </details>
+            <details>
+                <summary>4. OSF (Le Télescope)</summary>
+                <div class="lesson-content">
+                    <p>Une caméra ultra-puissante dans le nez.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Tu peux voir et identifier un avion à 50 km sans allumer ton radar. Tu le vois, mais lui ne sait pas que tu es là (Discrétion totale).</div>
+                </div>
+            </details>
+            <details>
+                <summary>5. SPECTRA (Le Bouclier)</summary>
+                <div class="lesson-content">
+                    <p>Système de guerre électronique intégré.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Une bulle invisible protège l'avion. Si un missile te vise, SPECTRA brouille son radar ou envoie des leurres automatiquement.</div>
+                </div>
+            </details>
+            <details>
+                <summary>6. Incidence (Le Cobra)</summary>
+                <div class="lesson-content">
+                    <p>Le Rafale peut voler avec le nez très haut.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Tu peux pointer tes canons vers un ennemi au-dessus de toi, même si ton avion continue d'avancer tout droit.</div>
+                </div>
+            </details>
+            <details>
+                <summary>7. METEOR (Le Sniper)</summary>
+                <div class="lesson-content">
+                    <p>Missile longue portée avec statoréacteur.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Contrairement aux autres missiles qui s'essoufflent, celui-ci a un moteur qui respire. Il peut chasser une cible à 100 km sans ralentir.</div>
+                </div>
+            </details>
+            <details>
+                <summary>8. Suivi de Terrain (Rase-Mottes)</summary>
+                <div class="lesson-content">
+                    <p>Vol automatique à très basse altitude.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>L'avion vole tout seul à 30 mètres du sol à 900 km/h. Il saute par-dessus les collines pour rester caché des radars.</div>
+                </div>
+            </details>
+        </section>
+
+        <section id="mirage" class="aircraft-section">
+            <h1>MIRAGE 2000-5</h1>
+            <span class="subtitle">INTERCEPTION • AILE DELTA • HAUTE ALTITUDE</span>
+
+            <details>
+                <summary>1. Aile Delta (Le Triangle)</summary>
+                <div class="lesson-content">
+                    <p>Une forme parfaite pour la vitesse, moins pour les virages serrés.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>C'est un avion rapide. Si tu tournes trop fort, l'aile agit comme un aérofrein géant et tu t'arrêtes sur place. Il faut piloter "coulé".</div>
+                </div>
+            </details>
+            <details>
+                <summary>2. Interception (Couper la Route)</summary>
+                <div class="lesson-content">
+                    <p>Le but est d'arriver vite sur une cible.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>On ne court pas après l'ennemi. On calcule où il sera dans 2 minutes et on va l'attendre là-bas (Trajectoire de collision).</div>
+                </div>
+            </details>
+            <details>
+                <summary>3. Radar Doppler (Le Filtre)</summary>
+                <div class="lesson-content">
+                    <p>Il voit vers le bas sans être gêné par le sol.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Le radar ne voit que ce qui bouge. Il efface les montagnes immobiles pour ne montrer que les avions qui volent devant elles.</div>
+                </div>
+            </details>
+            <details>
+                <summary>4. Fox 1 (Le Guidage)</summary>
+                <div class="lesson-content">
+                    <p>Tir missile Super 530D (Semi-Actif).</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Tu dois garder ton nez pointé vers l'ennemi jusqu'à ce que le missile touche. C'est un duel de chevaliers : tu ne peux pas te cacher après le tir.</div>
+                </div>
+            </details>
+            <details>
+                <summary>5. Combat "One Circle" (Le Nez à Nez)</summary>
+                <div class="lesson-content">
+                    
+                    <p>Utiliser l'aile delta à son avantage.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Au croisement, tu tires le manche à fond pour faire pivoter le nez instantanément et tirer. Tu tues ta vitesse, mais tu tues l'ennemi.</div>
+                </div>
+            </details>
+            <details>
+                <summary>6. Post-Combustion (Le Boost)</summary>
+                <div class="lesson-content">
+                    <p>Injection de carburant dans la tuyère.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>C'est le bouton "Turbo". Ça pousse fort, mais ça vide le réservoir en quelques minutes. À n'utiliser qu'au combat.</div>
+                </div>
+            </details>
+            <details>
+                <summary>7. Notching (L'Invisibilité)</summary>
+                <div class="lesson-content">
+                    <p>Technique pour disparaître des radars ennemis.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Mets-toi perpendiculaire au radar ennemi. Comme tu ne te rapproches plus, son radar te confond avec une montagne et tu disparais de son écran.</div>
+                </div>
+            </details>
+            <details>
+                <summary>8. Police du Ciel (L'Ange Gardien)</summary>
+                <div class="lesson-content">
+                    <p>Mission d'assistance en temps de paix.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>On s'approche doucement d'un avion de ligne en panne radio pour voir ce qui se passe et le guider vers la piste.</div>
+                </div>
+            </details>
+        </section>
+
+        <section id="cargo" class="aircraft-section">
+            <h1>C-130J HERCULES</h1>
+            <span class="subtitle">TRANSPORT TACTIQUE • LOURD • TERRAIN SOMMAIRE</span>
+
+            <details>
+                <summary>1. Les 4 Turbopropulseurs (La Puissance)</summary>
+                <div class="lesson-content">
+                    <p>Hélices à 6 pales ultra-puissantes.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>4 moteurs de camion de course. Si l'un casse, l'avion continue presque normalement. C'est increvable.</div>
+                </div>
+            </details>
+            <details>
+                <summary>2. Cockpit Glass (La Modernité)</summary>
+                <div class="lesson-content">
+                    <p>Un camion avec un tableau de bord de vaisseau spatial.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Malgré sa taille, on le pilote avec des HUD (viseurs tête haute) comme un chasseur, pour garder les yeux dehors.</div>
+                </div>
+            </details>
+            <details>
+                <summary>3. Vitesse V1 (Point de Non-Retour)</summary>
+                <div class="lesson-content">
+                    
+                    <p>La vitesse critique au décollage.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Avant V1, on freine si pépin. Après V1, on DÉCOLLE obligatoirement, même en feu, car la piste est trop courte pour s'arrêter.</div>
+                </div>
+            </details>
+            <details>
+                <summary>4. Le Posé d'Assaut (Le Choc)</summary>
+                <div class="lesson-content">
+                    
+                    <p>Atterrissage court sur terre ou sable.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>On arrive fort, on touche dur, et on inverse les hélices pour freiner sur place. C'est brutal mais efficace.</div>
+                </div>
+            </details>
+            <details>
+                <summary>5. Largage (L'Équilibre)</summary>
+                <div class="lesson-content">
+                    
+                    <p>Larguer des parachutistes demande une stabilité parfaite.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Vitesse stable impérative. Trop vite : on blesse les paras. Trop lent : l'avion tombe. Le pilote est un métronome.</div>
+                </div>
+            </details>
+            <details>
+                <summary>6. CARP (Le Calcul)</summary>
+                <div class="lesson-content">
+                    <p>Point de largage calculé par ordinateur.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>On largue AVANT la zone. On laisse le vent pousser le colis. C'est de la balistique pure.</div>
+                </div>
+            </details>
+            <details>
+                <summary>7. Centrage (La Balançoire)</summary>
+                <div class="lesson-content">
+                    <p>Répartition du poids dans la soute.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>Si on met tout le poids à l'arrière, l'avion se cabre au décollage et s'écrase. Le chargement est une science vitale.</div>
+                </div>
+            </details>
+            <details>
+                <summary>8. Vol Tactique (Cache-Cache)</summary>
+                <div class="lesson-content">
+                    <p>Voler très bas pour éviter les missiles.</p>
+                    <div class="concept-box"><span class="concept-title">L'IDÉE SIMPLE</span>On se cache derrière les collines. Mais avec 70 tonnes, il faut anticiper les virages longtemps à l'avance pour ne pas percuter le relief.</div>
+                </div>
+            </details>
+        </section>
+
+    </main>
+
+    <script>
+        function showSection(targetId) {
+            // 1. Gestion des boutons sidebar
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.nav-btn[data-target="${targetId}"]`).classList.add('active');
+
+            // 2. Gestion des sections
+            const sections = document.querySelectorAll('.aircraft-section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            document.getElementById(targetId).classList.add('active');
+        }
+    </script>
+</body>
+</html>
